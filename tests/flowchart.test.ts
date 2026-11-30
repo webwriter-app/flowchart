@@ -460,6 +460,36 @@ describe("<webwriter-flowchart> layout, theme and print", function () {
     assert.equal(getComputedStyle(w.shadowRoot!.querySelector(".workspace")!).getPropertyValue("--sl-font-sans").trim(), "Georgia");
   });
 
+  it("sizes the canvas to an authored height without resizing it again", async function () {
+    reset();
+    const errors: string[] = [];
+    const note = (event: ErrorEvent) => errors.push(event.message);
+    window.addEventListener("error", note);
+    try {
+      mount.innerHTML = `<webwriter-flowchart height="460">${block({ graphNodes: NODES, taskList: [], helpList: [] })}</webwriter-flowchart>`;
+      const w = mount.querySelector("webwriter-flowchart") as any;
+      await w.updateComplete;
+      await until(() => w.canvas, "canvas");
+      await frame(); await frame(); await frame();
+      assert.equal(w.currentHeight, 460);
+      assert.equal(w.canvas.clientHeight, 460);
+      assert.deepEqual(errors.filter((message) => message.includes("ResizeObserver")), [], "no ResizeObserver loop");
+    } finally {
+      window.removeEventListener("error", note);
+    }
+  });
+
+  it("follows a height set from outside, as by undo or a remote change", async function () {
+    const w = await make();
+    w.setAttribute("height", "520");
+    await w.updateComplete;
+    await frame();
+    assert.equal(w.currentHeight, 520);
+    assert.equal(w.canvas.clientHeight, 520);
+    // The canvas truncates its bitmap size, which matters at a fractional pixel ratio such as a zoomed page.
+    assert.equal(w.canvas.height, Math.trunc(520 * (window.devicePixelRatio || 1)));
+  });
+
   it("falls back to the plain colors without a theme", async function () {
     const w = await make();
     assert.equal(w.view.accent(1, "#104e8b"), "#104e8b");

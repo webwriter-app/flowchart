@@ -154,6 +154,18 @@ for (const edit of [false, true]) {
       assert.isFalse(pathCorrect.get());
     });
 
+    it("declares its published signals with the shapes of their values", async function () {
+      const w = await make({ edit });
+      const declared = Widget().signals;
+      assert.deepEqual(Object.keys(declared), Object.keys(w.signals));
+      assert.equal(declared.pathCorrect.shape, "boolean");
+      assert.isBoolean(w.signals.pathCorrect.get());
+      assert.equal(declared.selected.shape, "string");
+      w.selectedNode = w.graphNodes[0];
+      await until(() => w.signals.selected.get() === "Start", "selected node");
+      assert.isString(w.signals.selected.get());
+    });
+
     it("runs its actions", async function () {
       const w = await make({ edit });
       const actions = Widget().actions;

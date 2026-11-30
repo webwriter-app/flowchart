@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/flowchart@3/schemas/flowchart.schema.json",
+  "title": "Flowchart",
+  "description": "Everything a <webwriter-flowchart> shows: the nodes with their arrows, the tasks and the hints. A missing list is empty; unknown keys are kept. The widget rewrites the block on every change.",
+  "type": "object",
+  "properties": {
+    "graphNodes": {
+      "description": "The nodes, drawn in this order over the arrows. Arrows are stored in the nodes' connections.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/node" },
+      "default": []
+    },
+    "taskList": {
+      "description": "Tasks in the Tasks panel, printed under the chart. A task with a sequence lets students select a path and check it; one without is a plain instruction, such as \"Draw a flowchart for …\".",
+      "type": "array",
+      "items": { "$ref": "#/$defs/task" },
+      "default": []
+    },
+    "helpList": {
+      "description": "Hints in the Hints panel, shown to students as collapsed sections. Not printed.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/hint" },
+      "default": []
+    }
+  },
+  "$defs": {
+    "node": {
+      "description": "A node. Every type is drawn inside a box of caption width + 60 by fontsize + 30 (30 × 30 for an empty caption), with an anchor in the middle of each side.",
+      "type": "object",
+      "required": ["id", "node", "text", "x", "y"],
+      "properties": {
+        "id": {
+          "description": "Unique node id, any string. connectedToId and task steps refer to it.",
+          "type": "string",
+          "examples": ["n1"]
+        },
+        "node": {
+          "description": "Symbol: start and end (rounded box), op process (rectangle), decision (diamond), i/o input or output (parallelogram), sub subprogram (rectangle with double sides), connector (small circle where paths join, such as a loop's return; empty text), text comment (caption only, without outline or arrows).",
+          "enum": ["start", "end", "op", "decision", "i/o", "sub", "connector", "text"]
+        },
+        "text": {
+          "description": "Caption: one line of plain text. Pad a decision with spaces (the editor adds two on each side) so that it fits the diamond.",
+          "type": "string",
+          "examples": ["sum = 0", "  x > 0?  ", ""]
+        },
+        "x": {
+          "description": "Left edge of the box in node coordinates (CSS pixels at zoomlevel 100).",
+          "type": "number"
+        },
+        "y": {
+          "description": "Top edge of the box in node coordinates.",
+          "type": "number"
+        },
+        "connections": {
+          "description": "The arrows at this node. Each arrow is stored on both of its nodes with the same arrowID: direction \"to\" on the start node, \"from\" on the target node; without the \"from\" entry it ends at the point 0, 0. At most one arrow per direction between two nodes; several arrows may share an anchor.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/connection" }
+        }
+      }
+    },
+    "connection": {
+      "description": "One end of an arrow.",
+      "type": "object",
+      "required": ["anchor", "direction", "connectedToId", "arrowID"],
+      "properties": {
+        "anchor": {
+          "description": "Side of this node where the arrow leaves or enters: 0 top, 1 right, 2 bottom, 3 left. The arrow runs between the two anchors with right angles.",
+          "enum": [0, 1, 2, 3]
+        },
+        "direction": {
+          "description": "\"to\" on the arrow's start node, \"from\" on its target node.",
+          "enum": ["to", "from"]
+        },
+        "connectedToId": {
+          "description": "id of the node at the other end: the target for \"to\", the start for \"from\".",
+          "type": "string"
+        },
+        "arrowID": {
+          "description": "Id of the arrow, the same in both entries and unique among arrows. Task steps of type \"arrow\" refer to it.",
+          "type": "string",
+          "examples": ["a1"]
+        },
+        "text": {
+          "description": "Caption of the arrow, such as \"yes\" on a decision branch, drawn on a white box in the middle of the arrow. Read only on the \"to\" entry.",
+          "type": "string"
+        }
+      }
+    },
+    "task": {
+      "description": "A task. One with neither titel nor content is removed when the author opens edit mode.",
+      "type": "object",
+      "properties": {
+        "titel": {
+          "description": "Heading of the task. The key is spelled titel, not title.",
+          "type": "string"
+        },
+        "content": {
+          "description": "Instruction, plain text.",
+          "type": "string"
+        },
+        "sequence": {
+          "description": "The expected path, which students click in order after \"Select path\"; \"Check solution\" compares it step by step by id and type. List only the nodes that run, without connectors, unless the task asks for arrows too. Each pass through a loop repeats its steps, so an id may appear several times. Leave the key out rather than empty: an empty path counts as correct.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
+        }
+      }
+    },
+    "step": {
+      "description": "One step of a path: a click on a node or on an arrow.",
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {
+          "description": "The node's id for type \"node\", the arrow's arrowID for type \"arrow\".",
+          "type": "string"
+        },
+        "type": {
+          "description": "What was clicked.",
+          "enum": ["node", "arrow"]
+        },
+        "order": {
+          "description": "Position in the path, counting from 1. Written by the widget; not compared.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "hint": {
+      "description": "A hint. One with neither titel nor content is removed when the author opens edit mode.",
+      "type": "object",
+      "properties": {
+        "titel": {
+          "description": "Heading of the collapsed section, \"Hint\" when empty. The key is spelled titel, not title.",
+          "type": "string"
+        },
+        "content": {
+          "description": "Text shown when the section is opened; plain text, line breaks are not kept.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}
