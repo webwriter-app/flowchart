@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Flowchart (`@webwriter/flowchart@3.1.2`)
-[License: MIT](LICENSE) · Version 3.1.2 · `npm install @webwriter/flowchart`
+# Flowchart (`@webwriter/flowchart@3.2.0`)
+[License: MIT](LICENSE) · Version 3.2.0 · `npm install @webwriter/flowchart`
 
 Create programming flowcharts with interactive tasks using standardized symbols for steps, loops, and branches.
 <!-- webwriter:metadata:end -->
