@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/flowchart",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "description": "Create programming flowcharts with interactive tasks using standardized symbols for steps, loops, and branches.",
   "repository": "https://github.com/webwriter-app/flowchart",
   "keywords": [
@@ -202,6 +202,7 @@
     "./preview/ta": "./assets/preview-ta.mp4",
     "./preview/th": "./assets/preview-th.mp4",
     "./editing-config.json": "./editing-config.json",
+    "./schemas/*": "./schemas/*",
     "./custom-elements.json": "./custom-elements.json"
   },
   "editingConfig": {

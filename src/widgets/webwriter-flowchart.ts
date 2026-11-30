@@ -44,42 +44,17 @@ import { sourceLocale, targetLocales } from "../../localization/generated/locale
 type DrawerTexts = { msg: MsgFn };
 
 /**
- * @summary Create programming flowcharts with interactive tasks. Use standardized Elements such as loops and Branchings.
+ * Programming flowchart on a canvas: sequence, branches and loops in the standard symbols. Use it to show an algorithm, to let students draw one, or to let them trace the path a program takes and check it against a task. All content is in the data block, `<script type="application/json" slot="data">`: the nodes with their arrows, the tasks and the hints. Set `disablestudentedit` for a chart that students read or trace; otherwise they can change it.
+ *
+ * @summary Create programming flowcharts with interactive tasks, using the standard symbols for steps, loops and branches.
  *
  * @tag webwriter-flowchart
  * @tagname webwriter-flowchart
  *
- * @slot data - Direct application/json block stores flowchart nodes, tasks, and hints.
+ * @data {schemas/flowchart.schema.json} - The nodes with their arrows, the tasks with their expected paths, and the hints.
  *
- * Keyboard: the canvas is one tab stop. Arrow keys move between nodes; Enter adds the node to the path being selected, or edits its caption; `a` walks along the arrows of the node (Enter edits the arrow's caption); `c` starts a connection, the arrow keys pick the target and Enter creates it; Alt+arrows move the node (Alt+Shift for large steps); Shift+arrows pan; `+` and `-` zoom; `0` fits the chart; Escape cancels or clears the selection; Delete removes the selection.
- * Touch: tap selects, drag moves, a long press opens the node menu, a double tap edits a caption, two fingers pan and zoom.
- * Print: the whole chart is printed fitted to the page, without grid, controls and selection, followed by the task list. A chart without nodes prints a short note.
- * Files and conversions: a Mermaid flowchart (`.mmd`) is imported and exported (lossy: positions, tasks, hints and colors are not part of Mermaid; on import the nodes are laid out in layers, subgraphs are refused, a second arrow between two nodes and arrows from a node to itself are dropped, and a recorded path of a task is cleared); the chart is exported as a PNG picture (`image/png`) or as an `img` element with a PNG data URL; an `ol` or `ul` becomes a chain of process steps between a start and an end, and the chart becomes an `ol` of its captions in reading order (branches and loops are flattened).
- * @signal {boolean} pathCorrect - True while the path last checked against a task was correct; false after a wrong path or when path selection ends.
- * @signal {string} selected - Caption of the selected node, or an empty string.
- * @attr {number} height - Canvas height in pixels. Default 400.
- * @attr {number} zoom-level - Zoom percentage in the range [50, 200]. Default 100.
- * @attr {number} canvas-offset-x - Horizontal pan offset in world units.
- * @attr {number} canvas-offset-y - Vertical pan offset in world units.
- * @attr {boolean} disable-student-edit - Disables student editing (adding, dragging, deleting).
- * @attr {boolean} disable-student-pan - Disables student panning and zoom interaction.
- * @attr {string} font - Font family used for node labels, spaces written as underscores. Default "Courier_New".
- * @attr {number} font-size - Font size used for node labels. Default 16.
- * @attr {string} theme - Color theme; one of "standard" | "pastel" | "mono" | "s/w". Default "standard".
- *
- * @prop {GraphNode[]} graphNodes - Current list of graph nodes (programmatic API).
- * @prop {Arrow[]} arrows - Current list of arrows between nodes (programmatic API).
- * @prop {ItemList[]} taskList - Tasks shown in the task menu.
- * @prop {ItemList[]} helpList - Hints shown in the help menu.
- * @prop {number} zoomLevel - Current zoom percentage (50–200).
- * @prop {number} canvasOffsetX - Horizontal pan offset (world units).
- * @prop {number} canvasOffsetY - Vertical pan offset (world units).
- * @prop {string} font - Font family used for labels, spaces written as underscores.
- * @prop {number} fontSize - Font size used for labels.
- * @prop {string} theme - Color theme name.
- * @prop {boolean} fullscreen - Whether the widget is currently in fullscreen mode.
- * @prop {string} solutionMessage - Message shown in the solution prompt.
- * @prop {boolean} showSolution - Whether the solution prompt is visible.
+ * @attr {number} [canvasoffsetx=0] - Horizontal pan, added to every node `x` before zooming: positive moves the chart right. Changes when the chart is panned, zoomed or fitted.
+ * @attr {number} [canvasoffsety=0] - Vertical pan, added to every node `y` before zooming: positive moves the chart down. Changes when the chart is panned, zoomed or fitted.
  *
  * @part canvas - The drawing surface with the chart.
  * @part workspace - The area that holds the canvas and the overlay controls.
@@ -87,28 +62,25 @@ type DrawerTexts = { msg: MsgFn };
  * @cssprop --ww-text-color - Text color of the controls and dialogs. Defaults to the inherited color.
  * @cssprop --ww-font-family - Font of the controls and dialogs. Defaults to the inherited font.
  * @cssprop --ww-theme-accent-1 - Color of the canvas grid, the keyboard focus ring and the focus outline. Defaults to #104e8b.
- * @cssprop --offset-x - Internal canvas left offset (managed by the widget).
- * @cssprop --offset-y - Internal canvas top offset (managed by the widget).
- * @cssprop --widget-height - Workspace height in pixels.
  */
 @customElement('webwriter-flowchart')
 export class WebwriterFlowchart extends Settings(LitElementWw, {
-    /** Zoom level in percent [50–200]. */
+    /** Zoom in percent. At 100 one unit of the node coordinates is one CSS pixel. Changes when the chart is zoomed or fitted. */
     zoomLevel: { type: Number, default: 100, min: 50, max: 200, step: 10, attribute: 'zoomlevel', label: (widget: DrawerTexts) => ({ _: widget.msg('Zoom') }) },
-    /** Disables interactive editing (adding/dragging/deleting). */
+    /** Students cannot add, move, connect, caption or delete nodes; the node palette and the height handle are hidden. Authors can always edit. */
     disableStudentEdit: { type: Boolean, attribute: 'disablestudentedit', label: (widget: DrawerTexts) => ({ _: widget.msg('Disable student editing') }) },
-    /** Disables panning/zooming interactions. */
+    /** Students cannot pan or zoom the canvas (wheel, drag, pinch, keys). Authors can always pan and zoom. */
     disableStudentPan: { type: Boolean, attribute: 'disablestudentpan', label: (widget: DrawerTexts) => ({ _: widget.msg('Disable student panning') }) },
-    /** Font family for node labels, multi-word families are underscored (see `fontFamily`). */
+    /** Font of node and arrow captions; underscores stand for spaces. Courier New is drawn bold. */
     font: { type: 'select', default: 'Courier_New', attribute: 'font', label: (widget: DrawerTexts) => ({ _: widget.msg('Font') }), options: [
         { value: 'Arial', label: (widget: DrawerTexts) => ({ _: widget.msg('Arial') }) },
         { value: 'Courier_New', label: (widget: DrawerTexts) => ({ _: widget.msg('Courier New') }) },
         { value: 'Times_New_Roman', label: (widget: DrawerTexts) => ({ _: widget.msg('Times New Roman') }) },
         { value: 'Verdana', label: (widget: DrawerTexts) => ({ _: widget.msg('Verdana') }) },
     ] },
-    /** Font size for node labels. */
+    /** Caption size in pixels; node boxes grow with it. On screen it scales with `zoomlevel`. */
     fontSize: { type: Number, default: 16, min: 8, max: 40, step: 1, attribute: 'fontsize', label: (widget: DrawerTexts) => ({ _: widget.msg('Font size') }) },
-    /** Color theme name. */
+    /** Node fills: `standard` by type (red start/end, yellow process, blue decision, green I/O, grey sub/connector), `pastel` lighter, `mono` light blue, `s/w` white. Outlines, arrows and text are black. */
     theme: { type: 'select', default: 'standard', attribute: 'theme', label: (widget: DrawerTexts) => ({ _: widget.msg('Theme') }), options: [
         { value: 'standard', label: (widget: DrawerTexts) => ({ _: widget.msg('Standard') }) },
         { value: 'pastel', label: (widget: DrawerTexts) => ({ _: widget.msg('Pastel') }) },
@@ -124,6 +96,14 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
             intent: 'danger' as const,
             confirm: (widget: DrawerTexts) => widget.msg('Are you sure, that you want to delete everything?'),
         },
+    };
+
+    /** Signals that other widgets read as `#id[name]`. They describe the reader's session and are not stored in the document. */
+    static signals = {
+        /** True while the path last checked against a task was correct; false after a wrong path or when path selection ends. */
+        pathCorrect: { shape: 'boolean', label: 'Path correct' },
+        /** Caption of the selected node without its padding, or an empty string. */
+        selected: { shape: 'string', label: 'Selected node' },
     };
 
     static convertFrom = { '.mmd': importMermaid, ol: importList, ul: importList };
@@ -166,17 +146,14 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         changed: (value) => this.adoptData(value),
     });
 
-    /**
-     * List of graph nodes comprising the flowchart.
-     * Reflected as the 'graph-nodes' attribute (expects JSON when set externally).
-     */
+    /** The nodes of the data block (`graphNodes`), with their arrows as connections. Property only; assign a new array to change it, and the data block follows. */
     @property({ type: Array, attribute: false }) accessor graphNodes: GraphNode[] = [];
 
     /** @internal Backs the published signals. */
     readonly #pathCorrect = signal(false);
     readonly #selected = signal('');
 
-    /** Values other widgets can read through `#id[name]`. */
+    /** @internal The readable signals that `static signals` declares. */
     readonly signals = {
         pathCorrect: computed(() => this.#pathCorrect.get()),
         selected: computed(() => this.#selected.get()),
@@ -185,22 +162,25 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
     /** @internal Currently selected/focused node. */
     @property({ type: Object }) accessor selectedNode: GraphNode | undefined = undefined;
 
-    /** List of arrows connecting nodes. */
+    /**
+     * @internal Arrows between nodes, built from the `to` connections of `graphNodes` on every load and change.
+     * Runtime state with node object references, not content: arrows are authored as connections in the data block.
+     */
     @property({ type: Array }) accessor arrows: Arrow[] = [];
 
     /** @internal Currently selected/focused arrow. */
     @property({ type: Object }) accessor selectedArrow: Arrow | undefined = undefined;
 
-    /** Get the current nodes. */
+    /** Returns the current nodes (`graphNodes`). */
     getGraphNodes = () => this.graphNodes;
 
-    /** Get the current arrows. */
+    /** Returns the current arrows, built from the connections of the nodes: `{id, from, to, points, text?}` with `from`/`to` node objects. */
     getArrows = () => this.arrows;
 
-    /** Tasks visible in the task menu. */
+    /** The tasks of the data block (`taskList`). Property only; assign a new array to change it, and the data block follows. */
     @property({ type: Array, attribute: false }) accessor taskList: ItemList[] = [];
 
-    /** Hints visible in the help menu. */
+    /** The hints of the data block (`helpList`). Property only; assign a new array to change it, and the data block follows. */
     @property({ type: Array, attribute: false }) accessor helpList: ItemList[] = [];
 
     /** @internal Take over a data block that changed from outside (load, remote update, undo). */
@@ -213,7 +193,7 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         if (this.canvas && this.ctx) this.view.redrawCanvas();
     }
 
-    /** Canvas height (px). */
+    /** Canvas height in CSS pixels; the canvas is as wide as the widget. The handle under the canvas changes it, not below 400; in fullscreen the canvas fills the screen instead. */
     @property({ type: Number, reflect: true, attribute: true }) accessor height: number = 400;
 
     /** @internal Runtime canvas height; tracks drag-resize/fullscreen. */
@@ -229,23 +209,23 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         return this.font.replace(/_/g, ' ');
     }
 
-    /** Horizontal pan offset (world units). */
+    /** @internal Horizontal pan. Documented in the class comment as the `canvasoffsetx` attribute, since the manifest analyzer would name it `canvasOffsetX` while Lit lowercases it. */
     @property({ type: Number, reflect: true, attribute: true }) accessor canvasOffsetX: number = 0;
 
-    /** Vertical pan offset (world units). */
+    /** @internal Vertical pan. Documented in the class comment as the `canvasoffsety` attribute, since the manifest analyzer would name it `canvasOffsetY` while Lit lowercases it. */
     @property({ type: Number, reflect: true, attribute: true }) accessor canvasOffsetY: number = 0;
 
-    /** Whether students may add, drag and delete elements. */
+    /** Whether students may add, move, connect, caption and delete nodes: true unless `disablestudentedit` is set. */
     get allowStudentEdit(): boolean {
         return !this.disableStudentEdit;
     }
 
-    /** Whether students may pan and zoom the canvas. */
+    /** Whether students may pan and zoom the canvas: true unless `disablestudentpan` is set. */
     get allowStudentPan(): boolean {
         return !this.disableStudentPan;
     }
 
-    /** Whether the widget is in fullscreen mode. */
+    /** @internal Whether the widget is in fullscreen mode; follows the document's fullscreen element, not set by authors. */
     @property({ type: Boolean }) accessor fullscreen = false;
 
     /** @internal Text prompt for node and arrow captions. */
@@ -284,16 +264,18 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
     /** @internal Currently selected path sequence. */
     selectedSequence: SequenceStep[] = [];
 
-    /** Get the currently selected path sequence. */
+    /** Returns the path selected so far: steps `{id, order, type: 'node' | 'arrow'}` in click order. */
     getSelectedSequence = () => this.selectedSequence;
 
-    /** Whether path-selection mode is active.
+    /** Whether path-selection mode is active, in which clicks on nodes and arrows add steps to the path (`getSelectedSequence()`).
+     * Setting it only switches the mode; `selectSequence()` toggles it, clears the node selection and, when switching off, the path.
      * @returns {boolean} */
     get isSelectingSequence() {
         return this._isSelectingSequence;
     }
 
-    /** Set path-selection mode.
+    /** Whether path-selection mode is active, in which clicks on nodes and arrows add steps to the path (`getSelectedSequence()`).
+     * Setting it only switches the mode; `selectSequence()` toggles it, clears the node selection and, when switching off, the path.
      * @param {boolean} value */
     set isSelectingSequence(value: boolean) {
         const oldValue = this._isSelectingSequence;
@@ -330,10 +312,10 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
     /** @internal Whether the last checked path was correct; picks the solution alert's variant. */
     @state() accessor solutionCorrect = false;
 
-    /** Message to show in the solution prompt. */
+    /** @internal Message of the solution dialog, set by `checkSolution()`. */
     @property({ type: String }) accessor solutionMessage: string = '';
 
-    /** Whether to show the solution prompt. */
+    /** @internal Whether the solution dialog is open, set by `checkSolution()`. */
     @property({ type: Boolean }) accessor showSolution: boolean = false;
 
     /** @internal Multi-select of nodes (drag box). */
@@ -399,8 +381,19 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         super.disconnectedCallback();
     }
 
+    /**
+     * @internal Lit lifecycle: take over `height` before drawing. `currentHeight` starts at the default, before the
+     * authored attribute is read, and would otherwise size the canvas wrongly first and resize it from the ResizeObserver.
+     */
+    willUpdate(changedProperties: PropertyValues<this>) {
+        super.willUpdate(changedProperties);
+        if (changedProperties.has('height') && !this.resizing && !this.fullscreen) this.currentHeight = this.height;
+    }
+
     /** @internal Lit lifecycle: auto-delete empty items on entering edit mode. */
     updated(changedProperties: PropertyValues<this>) {
+        // A height set from outside (undo, a remote change) resizes the canvas; the first one is sized by firstUpdated.
+        if (changedProperties.has('height') && changedProperties.get('height') !== undefined) this.view.syncLayout();
         const dataChanged = (['graphNodes', 'taskList', 'helpList'] as const).some((name) => changedProperties.has(name));
         if (dataChanged) {
             // Copies, because the canvas edits the nodes in place and the data block must not follow before this write.
@@ -443,7 +436,11 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         this.view.redrawCanvas();
     }
 
-    /** Compare the selected path with the task's recorded one and show the verdict. */
+    /**
+     * Compares the selected path with the task's `sequence`, step by step by `id` and `type` (`order` is not compared),
+     * and opens a dialog saying whether it is correct. Also sets the `pathCorrect` signal.
+     * @param task - A task of `taskList`: `{titel, content, sequence?}`.
+     */
     checkSolution(task: ItemList) {
         if (sequencesMatch(this.selectedSequence, task.sequence)) {
             this.showSolutionWithMessage(this.msg('The selected path is correct!'), true);
@@ -473,7 +470,7 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         this.focus();
     }
 
-    /** Programmatically set the selected path sequence. */
+    /** Replaces the selected path: steps `{id, order, type: 'node' | 'arrow'}`. */
     setSelectedSequence = (sequence: SequenceStep[]) => {
         this.selectedSequence = sequence;
     };
@@ -503,8 +500,8 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
     private addGraphNodeIndex = 0;
 
     /**
-     * Adds a new graph node of the given type at the current viewport center.
-     * The node is appended to `graphNodes` and the canvas is redrawn.
+     * Adds a node of the given type near the middle of the visible canvas, without connections.
+     * The node is appended to `graphNodes`, which updates the data block, and drawn.
      * @param {'start'|'end'|'op'|'decision'|'connector'|'i/o'|'sub'|'text'} node - Node type.
      * @param {string} text - Initial text label for the node.
      * @returns {void}
