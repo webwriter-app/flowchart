@@ -21,10 +21,10 @@ export class TextPrompt {
     };
 
     /** Enter submits; Escape is handled by `sl-dialog` itself. */
-    handleKeyUp = (event: KeyboardEvent) => {
-        if (event.key === 'Enter') {
-            this.submit();
-        }
+    handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) return;
+        event.preventDefault();
+        this.submit();
     };
 
     /** Apply the text to the node or arrow the prompt was opened for. */

@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Flowchart (`@webwriter/flowchart@3.2.0`)
-[License: MIT](LICENSE) · Version 3.2.0 · `npm install @webwriter/flowchart`
+# Flowchart (`@webwriter/flowchart@3.3.0`)
+[License: MIT](LICENSE) · Version 3.3.0 · `npm install @webwriter/flowchart`
 
 Create programming flowcharts with interactive tasks using standardized symbols for steps, loops, and branches.
 <!-- webwriter:metadata:end -->
@@ -296,13 +296,15 @@ Programming flowchart on a canvas: sequence, branches and loops in the standard 
 - `fitToView()`: Zoom and pan so that the whole chart is in view.
 - `deleteSelection()`: Removes the selected node(s) or arrow. Runs from Delete and Backspace while focus is in the widget (not in a text field or dialog). With nothing selected it declines the key, which then goes on to the page.
 
-**Editing config:** `label: Flowchart` · `importFormats: .mmd` · `exportFormats: .mmd, image/png`
+**Other methods:** `importMermaid([file])`, `exportMermaid()`, `exportPng()`
+
+**Editing config:** `label: Flowchart`
 
 ## Examples
 Markup from the package's snippets: the most complete example of each widget variant, and one from each snippet. `…` marks a data URL shortened to its media type. Copy the structure and attribute encoding, then replace the content.
 
 <details>
-<summary>Erklaerung: <code>&lt;webwriter-flowchart&gt;</code></summary>
+<summary>Flowchart Basics: <code>&lt;webwriter-flowchart&gt;</code></summary>
 
 ```html
 <webwriter-flowchart height="400" zoomlevel="50" canvasoffsetx="-112" canvasoffsety="-80" font="Courier_New" fontsize="16" theme="standard"><script type="application/json" slot="data">{"graphNodes":[{"id":"n1","node":"start","text":"Drawing connections","x":282,"y":182,"connections":[{"anchor":2,"direction":"to","connectedToId":"n2","arrowID":"a1"}]},{"id":"n2","node":"op","text":"Click on me","x":321,"y":278,"connections":[{"anchor":2,"direction":"to","connectedToId":"n5","arrowID":"a2","text":"Drag from one of the blue triangles"},{"anchor":0,"direction":"from","connectedToId":"n1","arrowID":"a1"}]},{"id":"n3","node":"op","text":"Double-click on me","x":740,"y":375,"connections":[{"anchor":0,"direction":"from","connectedToId":"n9","arrowID":"a3"},{"anchor":2,"direction":"to","connectedToId":"n4","arrowID":"a4","text":"or on me"}]},{"id":"n4","node":"end","text":"End","x":812,"y":511,"connections":[{"anchor":0,"direction":"from","connectedToId":"n3","arrowID":"a4"}]},{"id":"n5","node":"op","text":"Release over a node","x":282,"y":414,"connections":[{"anchor":0,"direction":"from","connectedToId":"n2","arrowID":"a2"},{"anchor":2,"direction":"to","connectedToId":"n6","arrowID":"a5","text":"The anchor point is the nearest edge midpoint"}]},{"id":"n6","node":"op","text":"The arrow can be moved again","x":239,"y":543,"connections":[{"anchor":0,"direction":"from","connectedToId":"n5","arrowID":"a5"},{"anchor":2,"direction":"to","connectedToId":"n7","arrowID":"a6","text":"Click on me and drag the circle at the tip"}]},{"id":"n7","node":"end","text":"End","x":359,"y":667,"connections":[{"anchor":0,"direction":"from","connectedToId":"n6","arrowID":"a6"}]},{"id":"n8","node":"end","text":"End","x":1232,"y":561,"connections":[{"anchor":0,"direction":"from","connectedToId":"n11","arrowID":"a7"}]},{"id":"n9","node":"start","text":"Change text","x":774,"y":278,"connections":[{"anchor":2,"direction":"to","connectedToId":"n3","arrowID":"a3"}]},{"id":"n10","node":"start","text":"Delete","x":1217,"y":219,"connections":[{"anchor":2,"direction":"to","connectedToId":"n12","arrowID":"a8"}]},{"id":"n11","node":"op","text":"'Clear chart' in the toolbox","x":1112,"y":464,"connections":[{"anchor":0,"direction":"from","connectedToId":"n12","arrowID":"a9"},{"anchor":2,"direction":"to","connectedToId":"n8","arrowID":"a7"}]},{"id":"n12","node":"op","text":"Right-click an element","x":1140,"y":319,"connections":[{"anchor":0,"direction":"from","connectedToId":"n10","arrowID":"a8"},{"anchor":2,"direction":"to","connectedToId":"n11","arrowID":"a9","text":"or via the keys: 'delete' and 'backspace'"}]}],"taskList":[],"helpList":[]}</script></webwriter-flowchart>
@@ -311,7 +313,7 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
-<summary>For-Schleife: <code>&lt;webwriter-flowchart&gt;</code></summary>
+<summary>For Loop: <code>&lt;webwriter-flowchart&gt;</code></summary>
 
 ```html
 <webwriter-flowchart height="400" zoomlevel="50" canvasoffsetx="-8" canvasoffsety="-33" font="Courier_New" fontsize="16" theme="standard"><script type="application/json" slot="data">{"graphNodes":[{"id":"n1","node":"start","text":"Start","x":559,"y":49,"connections":[{"anchor":2,"direction":"to","connectedToId":"n2","arrowID":"a1"}]},{"id":"n2","node":"op","text":"i = start value","x":511,"y":129,"connections":[{"anchor":0,"direction":"from","connectedToId":"n1","arrowID":"a1"},{"anchor":2,"direction":"to","connectedToId":"n5","arrowID":"a2"}]},{"id":"n3","node":"op","text":"Statements...","x":520,"y":328,"connections":[{"anchor":0,"direction":"from","connectedToId":"n5","arrowID":"a3"},{"anchor":2,"direction":"to","connectedToId":"n7","arrowID":"a4"}]},{"id":"n4","node":"connector","text":"","x":382,"y":334,"connections":[{"anchor":2,"direction":"from","connectedToId":"n7","arrowID":"a5"},{"anchor":0,"direction":"to","connectedToId":"n5","arrowID":"a6"}]},{"id":"n5","node":"decision","text":" i \u003c end value? ","x":506,"y":228,"connections":[{"anchor":0,"direction":"from","connectedToId":"n2","arrowID":"a2"},{"anchor":1,"direction":"to","connectedToId":"n6","arrowID":"a7","text":"false"},{"anchor":2,"direction":"to","connectedToId":"n3","arrowID":"a3","text":"true"},{"anchor":3,"direction":"from","connectedToId":"n4","arrowID":"a6"}]},{"id":"n6","node":"i/o","text":"Output: 'Loop finished'","x":790,"y":419,"connections":[{"anchor":0,"direction":"from","connectedToId":"n5","arrowID":"a7"},{"anchor":2,"direction":"to","connectedToId":"n8","arrowID":"a8"}]},{"id":"n7","node":"op","text":"i = i + step value","x":496,"y":419,"connections":[{"anchor":0,"direction":"from","connectedToId":"n3","arrowID":"a4"},{"anchor":2,"direction":"to","connectedToId":"n4","arrowID":"a5"}]},{"id":"n8","node":"end","text":"End","x":568,"y":568,"connections":[{"anchor":0,"direction":"from","connectedToId":"n6","arrowID":"a8"}]}],"taskList":[],"helpList":[]}</script></webwriter-flowchart>
@@ -320,7 +322,7 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
-<summary>If-Else: <code>&lt;webwriter-flowchart&gt;</code></summary>
+<summary>If–Else: <code>&lt;webwriter-flowchart&gt;</code></summary>
 
 ```html
 <webwriter-flowchart height="400" zoomlevel="70" canvasoffsetx="-70" canvasoffsety="-66" font="Courier_New" fontsize="16" theme="standard"><script type="application/json" slot="data">{"graphNodes":[{"id":"n1","node":"start","text":"Start","x":440,"y":77,"connections":[{"anchor":2,"direction":"to","connectedToId":"n2","arrowID":"a1"}]},{"id":"n2","node":"decision","text":" Is ___ true? ","x":397,"y":180,"connections":[{"anchor":0,"direction":"from","connectedToId":"n1","arrowID":"a1"},{"anchor":2,"direction":"to","connectedToId":"n3","arrowID":"a2","text":"Yes"},{"anchor":1,"direction":"to","connectedToId":"n4","arrowID":"a3","text":"No"}]},{"id":"n3","node":"op","text":"Then ___","x":425,"y":311,"connections":[{"anchor":0,"direction":"from","connectedToId":"n2","arrowID":"a2"},{"anchor":2,"direction":"to","connectedToId":"n5","arrowID":"a4"}]},{"id":"n4","node":"op","text":"Else ____","x":623,"y":311,"connections":[{"anchor":0,"direction":"from","connectedToId":"n2","arrowID":"a3"},{"anchor":2,"direction":"to","connectedToId":"n5","arrowID":"a5"}]},{"id":"n5","node":"end","text":"End","x":449,"y":467,"connections":[{"anchor":0,"direction":"from","connectedToId":"n3","arrowID":"a4"},{"anchor":0,"direction":"from","connectedToId":"n4","arrowID":"a5"}]}],"taskList":[],"helpList":[]}</script></webwriter-flowchart>
@@ -329,7 +331,7 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
-<summary>Switch: <code>&lt;webwriter-flowchart&gt;</code></summary>
+<summary>Switch–Case: <code>&lt;webwriter-flowchart&gt;</code></summary>
 
 ```html
 <webwriter-flowchart height="400" zoomlevel="50" canvasoffsetx="15" canvasoffsety="-56" font="Courier_New" fontsize="16" theme="standard"><script type="application/json" slot="data">{"graphNodes":[{"id":"n1","node":"start","text":"Start","x":586,"y":72,"connections":[{"anchor":2,"direction":"to","connectedToId":"n2","arrowID":"a1"}]},{"id":"n2","node":"i/o","text":"Input: x","x":572,"y":160,"connections":[{"anchor":0,"direction":"from","connectedToId":"n1","arrowID":"a1"},{"anchor":2,"direction":"to","connectedToId":"n3","arrowID":"a2"}]},{"id":"n3","node":"decision","text":"switch: x","x":567,"y":235,"connections":[{"anchor":0,"direction":"from","connectedToId":"n2","arrowID":"a2"},{"anchor":2,"direction":"to","connectedToId":"n4","arrowID":"a3","text":"x == 0?"},{"anchor":2,"direction":"to","connectedToId":"n5","arrowID":"a4","text":"x == 1?"},{"anchor":2,"direction":"to","connectedToId":"n6","arrowID":"a5","text":"default"}]},{"id":"n4","node":"op","text":"y = \"Zero\"","x":361,"y":325,"connections":[{"anchor":0,"direction":"from","connectedToId":"n3","arrowID":"a3"},{"anchor":2,"direction":"to","connectedToId":"n7","arrowID":"a6"}]},{"id":"n5","node":"op","text":"y = \"One\"","x":567,"y":365,"connections":[{"anchor":0,"direction":"from","connectedToId":"n3","arrowID":"a4"},{"anchor":2,"direction":"to","connectedToId":"n7","arrowID":"a7"}]},{"id":"n6","node":"op","text":"y = \"x is not 0 or 1\"","x":785,"y":325,"connections":[{"anchor":0,"direction":"from","connectedToId":"n3","arrowID":"a5"},{"anchor":2,"direction":"to","connectedToId":"n7","arrowID":"a8"}]},{"id":"n7","node":"i/o","text":"Output: y","x":567,"y":484,"connections":[{"anchor":0,"direction":"from","connectedToId":"n4","arrowID":"a6"},{"anchor":0,"direction":"from","connectedToId":"n5","arrowID":"a7"},{"anchor":0,"direction":"from","connectedToId":"n6","arrowID":"a8"},{"anchor":2,"direction":"to","connectedToId":"n8","arrowID":"a9"}]},{"id":"n8","node":"end","text":"End","x":596,"y":568,"connections":[{"anchor":0,"direction":"from","connectedToId":"n7","arrowID":"a9"}]}],"taskList":[],"helpList":[]}</script></webwriter-flowchart>
@@ -338,7 +340,7 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
-<summary>Kontextbeispiel: <code>&lt;webwriter-flowchart&gt;</code></summary>
+<summary>Flowchart Example: <code>&lt;webwriter-flowchart&gt;</code></summary>
 
 ```html
 <webwriter-flowchart height="480" zoomlevel="50" canvasoffsetx="-90" canvasoffsety="-24" font="Courier_New" fontsize="16" theme="standard"><script type="application/json" slot="data">{"graphNodes":[{"id":"n1","node":"start","text":"Start","x":745,"y":36,"connections":[{"anchor":2,"direction":"to","connectedToId":"n2","arrowID":"a1"}]},{"id":"n2","node":"i/o","text":"Input: guess = \"heads\" or \"tails\"","x":610,"y":104,"connections":[{"anchor":0,"direction":"from","connectedToId":"n1","arrowID":"a1"},{"anchor":2,"direction":"to","connectedToId":"n3","arrowID":"a2"}]},{"id":"n3","node":"op","text":"Random number = (randomly 0 or 1)","x":610,"y":190,"connections":[{"anchor":0,"direction":"from","connectedToId":"n2","arrowID":"a2"},{"anchor":2,"direction":"to","connectedToId":"n4","arrowID":"a3"}]},{"id":"n4","node":"decision","text":" Random number == 0? ","x":668,"y":266,"connections":[{"anchor":0,"direction":"from","connectedToId":"n3","arrowID":"a3"},{"anchor":2,"direction":"to","connectedToId":"n5","arrowID":"a4","text":"Yes"},{"anchor":2,"direction":"to","connectedToId":"n6","arrowID":"a5","text":"No"}]},{"id":"n5","node":"op","text":"Side = \"heads\"","x":524,"y":372,"connections":[{"anchor":0,"direction":"from","connectedToId":"n4","arrowID":"a4"},{"anchor":2,"direction":"to","connectedToId":"n11","arrowID":"a6"}]},{"id":"n6","node":"op","text":"Side = \"tails\"","x":894,"y":372,"connections":[{"anchor":0,"direction":"from","connectedToId":"n4","arrowID":"a5"},{"anchor":2,"direction":"to","connectedToId":"n11","arrowID":"a7"}]},{"id":"n7","node":"end","text":"End","x":754,"y":722,"connections":[{"anchor":0,"direction":"from","connectedToId":"n9","arrowID":"a8"},{"anchor":0,"direction":"from","connectedToId":"n8","arrowID":"a9"}]},{"id":"n8","node":"i/o","text":"Output: \"Lost\"","x":910,"y":619,"connections":[{"anchor":0,"direction":"from","connectedToId":"n10","arrowID":"a10"},{"anchor":2,"direction":"to","connectedToId":"n7","arrowID":"a9"}]},{"id":"n9","node":"i/o","text":"Output: \"Won\"","x":512,"y":619,"connections":[{"anchor":0,"direction":"from","connectedToId":"n10","arrowID":"a11"},{"anchor":2,"direction":"to","connectedToId":"n7","arrowID":"a8"}]},{"id":"n10","node":"decision","text":" Side == guess? ","x":692,"y":553,"connections":[{"anchor":0,"direction":"from","connectedToId":"n11","arrowID":"a12"},{"anchor":3,"direction":"to","connectedToId":"n9","arrowID":"a11","text":"Yes"},{"anchor":1,"direction":"to","connectedToId":"n8","arrowID":"a10","text":"No"}]},{"id":"n11","node":"i/o","text":"Output: side","x":711,"y":476,"connections":[{"anchor":0,"direction":"from","connectedToId":"n5","arrowID":"a6"},{"anchor":0,"direction":"from","connectedToId":"n6","arrowID":"a7"},{"anchor":2,"direction":"to","connectedToId":"n10","arrowID":"a12"}]}],"taskList":[],"helpList":[]}</script></webwriter-flowchart>
@@ -347,10 +349,10 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 ## Snippets
-Examples and templates that WebWriter inserts as they are: Erklaerung (`@webwriter/flowchart/snippets/Erklaerung.html`), For-Schleife (`@webwriter/flowchart/snippets/For-Schleife.html`), If-Else (`@webwriter/flowchart/snippets/If-Else.html`), Switch (`@webwriter/flowchart/snippets/Switch.html`), Kontextbeispiel (`@webwriter/flowchart/snippets/Kontextbeispiel.html`).
+Examples and templates that WebWriter inserts as they are: Flowchart Basics (`@webwriter/flowchart/snippets/Erklaerung.html`), For Loop (`@webwriter/flowchart/snippets/For-Schleife.html`), If–Else (`@webwriter/flowchart/snippets/If-Else.html`), Switch–Case (`@webwriter/flowchart/snippets/Switch.html`), Flowchart Example (`@webwriter/flowchart/snippets/Kontextbeispiel.html`).
 
 *Attributes configure a widget in HTML; properties, methods and events are its JavaScript API. Signals are values a widget publishes; a widget with an id publishes them as `#id[signal]`, which another widget's effect attribute reads. Editing config describes how [WebWriter](https://webwriter.app) treats the widget.*
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*
