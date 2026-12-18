@@ -37,30 +37,37 @@
           "members": [
             {
               "kind": "field",
-              "name": "actions",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ deleteSelection: { label: { _: 'Delete' }, shortcut: ['Delete', 'Backspace'], hidden: true }, fitToView: { label: (widget: DrawerTexts) => widget.msg('Fit to view') }, clearAll: { label: (widget: DrawerTexts) => widget.msg('Clear chart'), intent: 'danger' as const, confirm: (widget: DrawerTexts) => widget.msg('Are you sure, that you want to delete everything?'), }, }"
+              "name": "options",
+              "readonly": true
             },
             {
               "kind": "field",
-              "name": "convertFrom",
+              "name": "conversions",
               "type": {
                 "text": "object"
               },
               "static": true,
-              "default": "{ '.mmd': importMermaid, ol: importList, ul: importList }"
+              "default": "{ ol: { from: importList, to: exportList }, ul: { from: importList }, img: { to: exportImage }, }"
             },
             {
-              "kind": "field",
-              "name": "convertTo",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ '.mmd': exportMermaid, 'image/png': exportPng, img: exportImage, ol: exportList }"
+              "kind": "method",
+              "name": "importMermaid",
+              "parameters": [
+                {
+                  "name": "[file]",
+                  "type": {
+                    "text": "File[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "exportMermaid"
+            },
+            {
+              "kind": "method",
+              "name": "exportPng"
             },
             {
               "kind": "field",

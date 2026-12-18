@@ -1,3 +1,4 @@
+import { checkFileSize } from '@webwriter/widget/messages/shared';
 import { LitElementWw, computed, signal } from '@webwriter/lit';
 import { jsonData } from '@webwriter/lit/data';
 import { localizer } from '@webwriter/lit/localize';
@@ -24,7 +25,7 @@ import { exportImage, exportList, exportMermaid, exportPng, importList, importMe
 import { TextPrompt } from '../components/ui/text-prompt';
 import { papWidgetStyles } from '../components/flowchart.styles';
 
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@webwriter/lit/shoelace.css";
 
 import SlAlert from "@shoelace-style/shoelace/dist/components/alert/alert.component.js";
 import SlButton from "@shoelace-style/shoelace/dist/components/button/button.component.js";
@@ -66,11 +67,11 @@ type DrawerTexts = { msg: MsgFn };
 @customElement('webwriter-flowchart')
 export class WebwriterFlowchart extends Settings(LitElementWw, {
     /** Zoom in percent. At 100 one unit of the node coordinates is one CSS pixel. Changes when the chart is zoomed or fitted. */
-    zoomLevel: { type: Number, default: 100, min: 50, max: 200, step: 10, attribute: 'zoomlevel', label: (widget: DrawerTexts) => ({ _: widget.msg('Zoom') }) },
+    zoomLevel: { type: "number", default: 100, min: 50, max: 200, step: 10, attribute: 'zoomlevel', label: (widget: DrawerTexts) => ({ _: widget.msg('Zoom') }) },
     /** Students cannot add, move, connect, caption or delete nodes; the node palette and the height handle are hidden. Authors can always edit. */
-    disableStudentEdit: { type: Boolean, attribute: 'disablestudentedit', label: (widget: DrawerTexts) => ({ _: widget.msg('Disable student editing') }) },
+    disableStudentEdit: { type: "checkbox", attribute: 'disablestudentedit', label: (widget: DrawerTexts) => ({ _: widget.msg('Disable student editing') }) },
     /** Students cannot pan or zoom the canvas (wheel, drag, pinch, keys). Authors can always pan and zoom. */
-    disableStudentPan: { type: Boolean, attribute: 'disablestudentpan', label: (widget: DrawerTexts) => ({ _: widget.msg('Disable student panning') }) },
+    disableStudentPan: { type: "checkbox", attribute: 'disablestudentpan', label: (widget: DrawerTexts) => ({ _: widget.msg('Disable student panning') }) },
     /** Font of node and arrow captions; underscores stand for spaces. Courier New is drawn bold. */
     font: { type: 'select', default: 'Courier_New', attribute: 'font', label: (widget: DrawerTexts) => ({ _: widget.msg('Font') }), options: [
         { value: 'Arial', label: (widget: DrawerTexts) => ({ _: widget.msg('Arial') }) },
@@ -79,7 +80,7 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         { value: 'Verdana', label: (widget: DrawerTexts) => ({ _: widget.msg('Verdana') }) },
     ] },
     /** Caption size in pixels; node boxes grow with it. On screen it scales with `zoomlevel`. */
-    fontSize: { type: Number, default: 16, min: 8, max: 40, step: 1, attribute: 'fontsize', label: (widget: DrawerTexts) => ({ _: widget.msg('Font size') }) },
+    fontSize: { type: "number", default: 16, min: 8, max: 40, step: 1, attribute: 'fontsize', label: (widget: DrawerTexts) => ({ _: widget.msg('Font size') }) },
     /** Node fills: `standard` by type (red start/end, yellow process, blue decision, green I/O, grey sub/connector), `pastel` lighter, `mono` light blue, `s/w` white. Outlines, arrows and text are black. */
     theme: { type: 'select', default: 'standard', attribute: 'theme', label: (widget: DrawerTexts) => ({ _: widget.msg('Theme') }), options: [
         { value: 'standard', label: (widget: DrawerTexts) => ({ _: widget.msg('Standard') }) },
@@ -88,26 +89,34 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         { value: 's/w', label: (widget: DrawerTexts) => ({ _: widget.msg('Black/White') }) },
     ] },
 } as const) {
-    static actions = {
-        deleteSelection: { label: { _: 'Delete' }, shortcut: ['Delete', 'Backspace'], hidden: true },
-        fitToView: { label: (widget: DrawerTexts) => widget.msg('Fit to view') },
-        clearAll: {
-            label: (widget: DrawerTexts) => widget.msg('Clear chart'),
-            intent: 'danger' as const,
-            confirm: (widget: DrawerTexts) => widget.msg('Are you sure, that you want to delete everything?'),
-        },
-    };
+    get options() {
+        return {
+            ...super.options,
+            importMermaid: { type: "file" as const, accept: ".mmd", label: { _: "Import Mermaid", de: "Mermaid importieren" } },
+            exportMermaid: { type: "button" as const, label: { _: "Export Mermaid", de: "Mermaid exportieren" } },
+            exportPng: { type: "button" as const, label: { _: "Export PNG", de: "PNG exportieren" } },
+            deleteSelection: { type: "button" as const, label: { _: 'Delete' }, shortcut: ['Delete', 'Backspace'], hidden: true },
+            fitToView: { type: "button" as const, label: this.msg('Fit to view') },
+            clearAll: {
+                type: "button" as const,
+                label: this.msg('Clear chart'),
+                intent: 'danger' as const,
+                confirm: this.msg('Are you sure, that you want to delete everything?'),
+            },
+        };
+    }
 
-    /** Signals that other widgets read as `#id[name]`. They describe the reader's session and are not stored in the document. */
-    static signals = {
-        /** True while the path last checked against a task was correct; false after a wrong path or when path selection ends. */
-        pathCorrect: { shape: 'boolean', label: 'Path correct' },
-        /** Caption of the selected node without its padding, or an empty string. */
-        selected: { shape: 'string', label: 'Selected node' },
+    static conversions = {
+        ol: { from: importList, to: exportList },
+        ul: { from: importList },
+        img: { to: exportImage },
     };
-
-    static convertFrom = { '.mmd': importMermaid, ol: importList, ul: importList };
-    static convertTo = { '.mmd': exportMermaid, 'image/png': exportPng, img: exportImage, ol: exportList };
+    async importMermaid([file]: File[]) {
+        await checkFileSize(this, file);
+        return importMermaid.call(this, file)
+    }
+    exportMermaid() { return exportMermaid.call(this) }
+    exportPng() { return exportPng.call(this) }
 
     /** @internal Component style (provided by papWidgetStyles). */
     static styles = papWidgetStyles;
@@ -153,10 +162,12 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
     readonly #pathCorrect = signal(false);
     readonly #selected = signal('');
 
-    /** @internal The readable signals that `static signals` declares. */
+    /** Signals that other widgets read as `#id[name]`. They describe the reader's session and are not stored in the document. */
     readonly signals = {
-        pathCorrect: computed(() => this.#pathCorrect.get()),
-        selected: computed(() => this.#selected.get()),
+        /** True while the path last checked against a task was correct; false after a wrong path or when path selection ends. */
+        pathCorrect: { signal: computed(() => this.#pathCorrect.get()), shape: 'boolean', label: 'Path correct' },
+        /** Caption of the selected node without its padding, or an empty string. */
+        selected: { signal: computed(() => this.#selected.get()), shape: 'string', label: 'Selected node' },
     };
 
     /** @internal Currently selected/focused node. */
@@ -353,18 +364,21 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
         }
     }
 
-    /** @internal Removes the print listeners on `window`. */
-    #printListeners?: AbortController;
+    /** @internal Releases document and print listeners when the chart detaches. */
+    #documentListeners?: AbortController;
 
     /** @internal Lifecycle: wire global listeners and custom events. */
     connectedCallback() {
         super.connectedCallback();
 
-        this.#printListeners = new AbortController();
-        const { signal } = this.#printListeners;
-        window.addEventListener('beforeprint', this.view.beginPrint, { signal });
-        window.addEventListener('afterprint', this.view.endPrint, { signal });
+        this.#documentListeners = new AbortController();
+        const { signal } = this.#documentListeners;
+        this.ownerDocument.defaultView?.addEventListener('beforeprint', this.view.beginPrint, { signal });
+        this.ownerDocument.defaultView?.addEventListener('afterprint', this.view.endPrint, { signal });
 
+        this.ownerDocument.addEventListener('ww-themechange', () => {
+            if (this.canvas && this.ctx) this.view.redrawCanvas();
+        }, { signal });
         this.resizeObserver.observe(this);
         this.addEventListener('fullscreenchange', this.view.syncLayout);
         this.addEventListener('startSelectSequence', this.selectSequence);
@@ -372,7 +386,7 @@ export class WebwriterFlowchart extends Settings(LitElementWw, {
 
     /** @internal Lifecycle: teardown listeners. */
     disconnectedCallback() {
-        this.#printListeners?.abort();
+        this.#documentListeners?.abort();
         this.view.endPrint();
         this.pointer.cancelLongPress();
         this.resizeObserver.disconnect();

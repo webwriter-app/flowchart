@@ -73,7 +73,7 @@ export function renderDialogs(host: WebwriterFlowchart) {
             <sl-input
                 id="text-prompt-input"
                 .value=${host.textPrompt?.value ?? ''}
-                @keyup=${host.prompt.handleKeyUp}
+                @keydown=${host.prompt.handleKeyDown}
             ></sl-input>
             <sl-button slot="footer" @click="${host.prompt.hide}">${host.msg('Cancel')}</sl-button>
             <sl-button slot="footer" variant="primary" @click="${host.prompt.submit}">OK</sl-button>

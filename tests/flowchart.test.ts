@@ -1,4 +1,5 @@
 /// <reference types="mocha" />
+import { widgetControls } from "@webwriter/widget/widget-options";
 import "mocha/mocha.js";
 import { assert } from "chai";
 import { getMochaConfig } from "@webwriter/build/test";
@@ -152,7 +153,7 @@ describe("<webwriter-flowchart> settings", function () {
   });
 
   it("carries the attributes and ranges in the editor options", async function () {
-    const o = (await make()).options;
+    const o = widgetControls(await make()).fields as Record<string, any>;
     assert.deepEqual(Object.keys(o).sort(), ["disableStudentEdit", "disableStudentPan", "font", "fontSize", "theme", "zoomLevel"]);
     assert.deepEqual([o.zoomLevel.attribute, o.zoomLevel.min, o.zoomLevel.max, o.zoomLevel.step], ["zoomlevel", 50, 200, 10]);
     assert.deepEqual([o.fontSize.attribute, o.fontSize.min, o.fontSize.max], ["fontsize", 8, 40]);
@@ -278,6 +279,12 @@ describe("<webwriter-flowchart> keyboard", function () {
     key(canvas, "Enter");
     assert.equal(w.textPrompt?.type, "node");
     assert.equal(w.textPrompt?.index, 0);
+    await w.updateComplete;
+    const field = w.shadowRoot!.querySelector("#text-prompt-input")!;
+    assert.isTrue(field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, composed: true, cancelable: true })));
+    assert.equal(w.textPrompt?.type, "node");
+    key(field, "Enter");
+    assert.isNull(w.textPrompt);
   });
 
   it("moves the node with Alt and the arrow keys and writes it to the block", async function () {
@@ -420,7 +427,7 @@ describe("<webwriter-flowchart> layout, theme and print", function () {
     const w = await make();
     const Widget = customElements.get("webwriter-flowchart") as any;
     const load = async (caption: string) => {
-      const apply = await Widget.convertFrom[".mmd"].call(w, new File([`flowchart TD\n A[One] -->|"${caption}"| B[Two]\n`], "c.mmd"));
+      const apply = await w.importMermaid([new File([`flowchart TD\n A[One] -->|"${caption}"| B[Two]\n`], "c.mmd")]);
       apply();
       await frame(); await frame();
       return w.view.contentBounds();
@@ -499,6 +506,19 @@ describe("<webwriter-flowchart> layout, theme and print", function () {
     const w = await make();
     assert.equal(w.shadowRoot!.querySelector("canvas")!.getAttribute("part"), "canvas");
     assert.equal(w.shadowRoot!.querySelector(".workspace")!.getAttribute("part"), "workspace");
+  });
+
+  it("redraws with live document accents only while connected", async function () {
+    const w = await make();
+    let draws = 0;
+    const redraw = w.view.redrawCanvas.bind(w.view);
+    w.view.redrawCanvas = () => { draws++; redraw(); };
+    w.ownerDocument.dispatchEvent(new Event("ww-themechange"));
+    assert.equal(draws, 1);
+    w.remove();
+    const before = draws;
+    w.ownerDocument.dispatchEvent(new Event("ww-themechange"));
+    assert.equal(draws, before);
   });
 
   it("draws the whole chart before printing and goes back afterwards", async function () {

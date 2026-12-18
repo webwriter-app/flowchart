@@ -298,14 +298,7 @@
       "sw": "Chati ya mtiririko",
       "ha": "Jadawalin gudana",
       "af": "Vloeidiagram"
-    },
-    "importFormats": [
-      ".mmd"
-    ],
-    "exportFormats": [
-      ".mmd",
-      "image/png"
-    ]
+    }
   },
   "./snippets/Erklaerung": {
     "label": {
